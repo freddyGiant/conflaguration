@@ -6,7 +6,7 @@ let
   opt = options.conflaguration;
 in
 {
-  options.conflaguration = 
+  options.conflaguration =
   let
     mkFeatureOption = class: label: mkOption {
       type = types.deferredModule;

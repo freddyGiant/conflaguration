@@ -2,7 +2,10 @@
 
 I'M USING THIS AS SCRATCH SPACE BECAUSE I'M A BAD PERSON.
 
+Wow, looks like maybe emacs is coming up? Let's focus on everything else before
+we take that dive, yeah?
 
+<!-- TODO: nix lsp/treesitter: fix indentation when breaking let blocks, e.g. -->
 
 
 
