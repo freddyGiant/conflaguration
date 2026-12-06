@@ -22,5 +22,5 @@ in
     conflaguration.policy.autologinOkay = true;
   };
 
-  conflaguration.features.encryption.home = { };
+  conflaguration.features.encryption.homeManager = { };
 }

@@ -10,7 +10,10 @@ let
 in
 {
   conflaguration.features.policy.nixos =
-    { config, ... }:
+    {
+      config,
+      ...
+    }:
     let
       cfg = config.conflaguration.policy;
     in
@@ -28,7 +31,7 @@ in
         {
           assertion =
             (config.services.getty.autologinUser != null)
-            -> (cfg.autologinOkay && config.boot.initrd.luke.devices != [ ]);
+            -> (cfg.autologinOkay && config.boot.initrd.luks.devices != [ ]);
           message = "Do not use autologin on unencrypted systems!";
         }
       ];
@@ -36,4 +39,14 @@ in
 
   conflaguration.features.policy.homeManager = {
   };
+
+  # perSystem = { system, ... }: {
+  #   checks =
+  #     lib.mapAttrs'
+  #       (name: cfg: {
+  #         name = "nixos-${name}";
+  #         value = cfg.config.system.build.toplevel;
+  #       })
+  #       (lib.filterAttrs (_: cfg: cfg.pkgs.stdenv.hostPlatform.system == system) self.nixosConfigurations);
+  # };
 }
