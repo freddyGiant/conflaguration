@@ -15,6 +15,8 @@ let
   opt = options.conflaguration;
 in
 {
+  imports = [ ./policy.nix ];
+
   options.conflaguration =
     let
       mkFeatureOption =
@@ -33,6 +35,7 @@ in
         };
     in
     {
+      # TODO: should find another home
       username = mkOption {
         default = "vrad";
         type = types.strMatching "^[a-z_]([a-z0-9_-]{0,31}|[a-z0-9_-]{0,30}\$)$";
@@ -67,7 +70,7 @@ in
 
                 features = mkOption {
                   type = types.listOf (types.enum (lib.attrNames cfg.features));
-                  default = [ "policy" ];
+                  default = [ ];
                 };
 
                 class = mkOption {
@@ -89,6 +92,7 @@ in
     let
       featuresOfClass = class: map (f: cfg.features.${f}.${class});
       hostsOfClass = class: lib.filterAttrs (_: h: h.class == class) cfg.hosts;
+      policy = config.conflaguration.features.policy;
     in
     {
       nixosConfigurations =
@@ -97,6 +101,7 @@ in
           hostname: host:
           inputs.nixpkgs.lib.nixosSystem {
             modules = [
+              policy.nixos
               host.nixos
               {
                 imports = featuresOfClass "nixos" host.features;
@@ -120,6 +125,7 @@ in
               {
                 home-manager.users.${host.myUser} = {
                   imports = [
+                    policy.homeManager
                     host.homeManager
                     { imports = featuresOfClass "homeManager" host.features; }
                   ];
@@ -138,6 +144,7 @@ in
   config.perSystem = { pkgs, ... }: {
     apps.addFeature = {
       type = "app";
+      meta.description = "Add a feature file to ./features/ and flake.nix";
       program = pkgs.writeShellApplication {
         name = "addFeature";
         runtimeEnv.featureBoilerplate = pkgs.writeText "featureBoilerplate" /* nix */ ''
