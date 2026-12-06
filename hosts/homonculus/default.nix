@@ -9,8 +9,14 @@
     ];
 
     nixos =
-    { ... }:
-    {
+      {
+        modulesPath,
+        ...
+      }:
+      {
+        imports = [
+          (modulesPath + "/virtualisation/qemu-vm.nix")
+ ];
       virtualisation.vmVariant = {
         services.keyd.enable = lib.mkForce false;
         # users.users.${config.my.username}.initialPassword = "test";
