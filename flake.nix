@@ -32,8 +32,9 @@
           ./conflaguration.nix
           ./policy.nix
           ./hosts/tranticicero
+          ./hosts/homonculus
+          ./features/encryption.nix
           ./features/niri.nix
-          # ./features/encryption.nix
         ];
 
         systems = lib.systems.flakeExposed;
