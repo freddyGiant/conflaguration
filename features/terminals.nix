@@ -14,6 +14,6 @@
         server.systemdTarget = "graphical-session.target";
       };
 
-      programs.niri.settings.binds."Mod+T".spawn = [ "footclient" ];
+      wayland.windowManager.niri.settings.binds."Mod+T".spawn = [ "footclient" ];
     };
 }
