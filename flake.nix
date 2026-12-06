@@ -37,7 +37,9 @@
           ./features/niri.nix
         ];
 
-        systems = lib.systems.flakeExposed;
+        systems = [
+          "x86_64-linux"
+        ];
         perSystem = { pkgs, ... }: {
           formatter = pkgs.nixfmt-tree;
         };
