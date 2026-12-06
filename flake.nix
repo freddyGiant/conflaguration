@@ -2,15 +2,15 @@
   description = "A Vradical New Configuration Conflagaration";
 
   inputs = {
-    # select
+    # select PRIMARY nixpkgs
+    # from inputs below
     nixpkgs.follows = "nixpkgs-unstable";
     # to be overriden
-    secret-settings.url = "";
+    # secret-settings.url = "";
 
     nixpkgs-unstable.url = "github:NixOS/nixpkgs/nixos-unstable";
     home-manager.url = "github:nix-community/home-manager";
     flake-parts.url = "github:hercules-ci/flake-parts";
-    # TODO:
     rad-flake.url = "github:freddyGiant/rad-flake";
 
     home-manager.inputs.nixpkgs.follows = "nixpkgs";
@@ -30,9 +30,10 @@
       {
         imports = [
           ./conflaguration.nix
-          ./hosts/homonculus
+          ./policy.nix
+          ./hosts/tranticicero
           ./features/niri.nix
-          ./features/foot.nix
+          # ./features/encryption.nix
         ];
 
         systems = lib.systems.flakeExposed;
