@@ -1,5 +1,5 @@
 {
-  conflaguration.features.gaming.nixos = {
+  conflaguration.features.steam.nixos = {
     programs.steam.enable = true;
     programs.steam = {
       # may or may not be necessary
@@ -8,7 +8,9 @@
       dedicatedServer.openFirewall = true;
       localNetworkGameTransfers.openFirewall = true;
     };
+  };
 
+  conflaguration.features.xboxController.nixos = {
     hardware.xone.enable = true;
   };
 }

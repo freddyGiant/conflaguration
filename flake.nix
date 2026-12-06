@@ -33,9 +33,11 @@
           ./policy.nix
           ./hosts/tranticicero
           ./hosts/homonculus
-          ./features/encryption.nix
-          ./features/niri.nix
+          ./features/disks.nix
+          ./features/terminals.nix
+          ./features/desktops.nix
           ./features/gaming.nix
+          ./features/users.nix
         ];
       }
     );

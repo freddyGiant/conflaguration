@@ -1,5 +1,5 @@
 {
-  conflaguration.features.myDesktop.homeManager =
+  conflaguration.features.foot.homeManager =
     { config, ... }:
     {
       programs.foot = {

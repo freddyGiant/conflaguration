@@ -8,7 +8,7 @@ let
     ;
 in
 {
-  conflaguration.features.encryption.nixos = {
+  conflaguration.features.diskEncryption.nixos = {
     boot.initrd = {
       kernelModules = [ "cryptd" ];
       luks.devices."cryptroot".device = mkDefault "/dev/disk/by-label/NIXOS_LUKS";

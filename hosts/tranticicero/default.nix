@@ -11,8 +11,12 @@
     system = "x86_64-linux";
 
     features = [
-      "encryption"
-      "myDesktop"
+      "diskEncryption"
+      "foot"
+      "niri"
+      "steam"
+      "vrad"
+      "xboxController"
     ];
 
     nixos = {

@@ -28,7 +28,7 @@ let
 in
 {
   # TODO: come up with a better name for this feature
-  conflaguration.features.myDesktop.nixos =
+  conflaguration.features.niri.nixos =
     {
       config,
       ...
@@ -52,7 +52,7 @@ in
       };
     };
 
-  conflaguration.features.myDesktop.homeManager =
+  conflaguration.features.niri.homeManager =
     {
       config,
       pkgs,

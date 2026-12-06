@@ -1,0 +1,4 @@
+{
+  conflaguration.features.vrad.homeManager = {
+  };
+}
