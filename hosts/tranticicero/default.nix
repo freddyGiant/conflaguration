@@ -4,6 +4,8 @@
   ...
 }:
 {
+  systems = [ "x86_64-linux" ];
+
   conflaguration.hosts.tranticicero = {
     class = "nixos";
     system = "x86_64-linux";

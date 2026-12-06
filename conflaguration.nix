@@ -8,6 +8,7 @@
 let
   inherit (lib)
     mkOption
+    mkOptionType
     types
     ;
 
@@ -33,6 +34,27 @@ in
               imports = [ m ];
             };
         };
+
+      # from https://github.com/NixOS/nixpkgs/blob/901c54c08bdc20e00c2b3c73716b97497b1b3c74/nixos/modules/misc/nixpkgs.nix#L12-L55
+
+      # configType = lib.mkOptionType {
+      #   name = "nixpkgs-config";
+      #   description = "nixpkgs config";
+      #   check =
+      #     x:
+      #     let
+      #       traceXIfNot = c: if c x then true else lib.traceSeqN 1 x false;
+      #     in
+      #     traceXIfNot isConfig;
+      #   merge = args: lib.foldr (def: mergeConfig def.value) { };
+      # };
+
+      overlayType = mkOptionType {
+        name = "nixpkgs-overlay";
+        description = "nixpkgs overlay";
+        check = lib.isFunction;
+        merge = lib.mergeOneOption;
+      };
     in
     {
       # TODO: should find another home
@@ -49,6 +71,11 @@ in
               options = {
                 nixos = mkFeatureOption "nixos" "conflaguration feature ${name}";
                 homeManager = mkFeatureOption "homeManager" "conflaguration feature ${name}";
+                overlays = mkOption {
+                  type = types.listOf overlayType;
+                  default = [ ];
+                  description = "nixpkgs overlays applied by this feature";
+                };
               };
             }
           )
@@ -86,13 +113,39 @@ in
           )
         );
       };
+
+      nixpkgsConfig = mkOption {
+        type = types.lazyAttrsOf types.raw;
+        default = {
+          allowUnfree = true;
+        };
+        description = "Values to be passed to `import inputs.nixpkgs`, etc.";
+      };
+
+      # for convenience, mainly
+      lib = mkOption {
+        type = types.lazyAttrsOf types.raw;
+        default = { };
+        description = "Helpers, constants, and hopefully no state.";
+      };
     };
 
+  # construct outputs
   config.flake =
     let
       featuresOfClass = class: map (f: cfg.features.${f}.${class});
       hostsOfClass = class: lib.filterAttrs (_: h: h.class == class) cfg.hosts;
-      policy = config.conflaguration.features.policy;
+      overlaysOf = map (f: cfg.features.${f}.overlays);
+      policy = cfg.features.policy;
+      # unfortunate? but we don't change it too often
+      nixosStateVersion = "25.05";
+      homeManagerStateVersion = "26.11";
+      mkBasePkgs = system: features:
+        import inputs.nixpkgs {
+          inherit system;
+          config = cfg.nixpkgsConfig;
+          inherit overlaysOf features;
+        };
     in
     {
       nixosConfigurations =
@@ -101,47 +154,60 @@ in
           hostname: host:
           inputs.nixpkgs.lib.nixosSystem {
             modules = [
-              policy.nixos
               host.nixos
               {
                 imports = featuresOfClass "nixos" host.features;
+                # NOTE: for homeManagerConfiguration, simply pass this as pkgs =
+                nixpkgs.pkgs = mkBasePkgs host.system host.features;
+
                 networking.hostName = hostname;
                 nixpkgs.hostPlatform = host.system;
                 users.users.${host.myUser}.isNormalUser = true;
 
                 i18n.defaultLocale = "C.UTF-8";
 
-                nixpkgs.config.allowUnfree = true;
                 nix.settings.experimental-features = [
                   "nix-command"
                   "pipe-operators"
                   "flakes"
                 ];
-                # unfortunate? but we don't change it too often
-                system.stateVersion = "25.05";
+
+                system.stateVersion = nixosStateVersion;
               }
 
               inputs.home-manager.nixosModules.home-manager
               {
                 home-manager.users.${host.myUser} = {
                   imports = [
-                    policy.homeManager
                     host.homeManager
                     { imports = featuresOfClass "homeManager" host.features; }
+                    policy.homeManager
                   ];
 
-                  home.stateVersion = "26.11";
+                  home.stateVersion = homeManagerStateVersion;
                 };
 
+                # important
                 home-manager.useGlobalPkgs = true;
                 home-manager.useUserPackages = true;
               }
+
+              policy.nixos
             ];
           }
         );
     };
 
+  config.conflaguration.lib.fromInput = input: final:
+    import input {
+      inherit (final.stdenv.hostPlatform) system;
+      inherit (final) config;
+    };
+
+  # for development
   config.perSystem = { pkgs, ... }: {
+    formatter = pkgs.nixfmt-tree;
+
     apps.addFeature = {
       type = "app";
       meta.description = "Add a feature file to ./features/ and flake.nix";

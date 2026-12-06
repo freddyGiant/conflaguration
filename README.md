@@ -33,12 +33,21 @@
 
 ## Structure
 
-- `flake.nix` manages `nixpkgs` inputs (necessarily) and the resulting package set (including overlays)
-- `conflaguration.nix` declares infrastructure (feature and host options) and constructs configurations accordingly. `conflaguration.nix` also declares baseline properties (e.g. `policy.nix`[^1], which enforces useful assertions) and package sets for sharing by all configurations and their lower-level module systems.
+For specifics on declaring features, hosts, and overlays, see [Options](##Options).
+
+- `flake.nix` only manages inputs and imports the rest of the files.
+    - I don't use an auto-import tool like [import-tree](https://github.com/denful/import-tree). See the note on dendritic non-compliance below.
+- `conflaguration.nix`...
+    - ...declares infrastructure (feature and host options).
+    - ...declares baseline properties.
+        - e.g. `policy.nix`[^1], which enforces useful assertions
+    - ...constructs configurations accordingly.
+    - ...manages nixpkgs overlays.
+        - In general, `config.conflaguration.features.<feature>.overlays` is the preferred option for adding overlays.
 - `hosts/**` declare hosts using `conflaguration.nix`'s host options.
 - `features/**` declare features modules for (currently) NixOS and home-manager using `conflaguration.nix`'s feature options.
 
-Conflaguration takes ideas from dendritic, although it doesn't adhere to the typical module option structure (`<feature-name>.<module-class>` rather than `<module-class>.<feature-name>`, for one) or use its utilities.
+Conflaguration takes ideas from [dendritic](https://github.com/mightyiam/dendritic), although it doesn't adhere to the typical module option structure (`<feature-name>.<module-class>` rather than `<module-class>.<feature-name>`, for one) or use its utilities.
 
 [^1]: `policy.nix` is implemented like any other feature, but it's required everywhere by construction by `conflaguration.nix`
 
