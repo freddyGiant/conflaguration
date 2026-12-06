@@ -140,7 +140,8 @@ in
       # unfortunate? but we don't change it too often
       nixosStateVersion = "25.05";
       homeManagerStateVersion = "26.11";
-      mkBasePkgs = system: features:
+      mkBasePkgs =
+        system: features:
         import inputs.nixpkgs {
           inherit system;
           config = cfg.nixpkgsConfig;
@@ -198,7 +199,8 @@ in
         );
     };
 
-  config.conflaguration.lib.fromInput = input: final:
+  config.conflaguration.lib.fromInput =
+    input: final:
     import input {
       inherit (final.stdenv.hostPlatform) system;
       inherit (final) config;
