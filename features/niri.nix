@@ -8,73 +8,98 @@
 #
 # TODO:
 # - clip to geometry for ff
-# - xdg-desktop-portal-gtk: implements most of the basic functionality, this is the "default fallback portal".
 # - xdg-desktop-portal-gnome: required for screencasting support.
-# - gnome-keyring
+#   - gnome style settings?
 # - mako
 # - xwayland args for steam
-# - plasma-polkit
-# - sway migration
+# - dolphin?
 # - gamescope??
 # - window swallowing
-
-{ config, moduleWithSystem, ... }:
+{
+  config,
+  lib,
+  ...
+}:
 let
-  inherit (config) conflaguration;
+  inherit (lib)
+    getExe'
+    ;
+  cfg = config.conflaguration;
 in
 {
-  # share system niri from pkgs
-  conflaguration.features.myDesktop.homeManager = moduleWithSystem (
-    { pkgs, ... }:
+  # TODO: come up with a better name for this feature
+  conflaguration.features.myDesktop.nixos =
     {
-      wayland.windowManager.niri.enable = true;
-      wayland.windowManager.niri.package = pkgs.niri;
+      config,
+      ...
+    }:
+    {
+      programs.niri.enable = true;
 
-      wayland.windowManager.niri.settings.prefer-no-csd = { };
-      wayland.windowManager.niri.settings.binds = {
-        "Mod+Shift+Slash".show-hotkey-overlay = { };
-        "Ctrl+Alt+Delete".quit = { };
-        # TODO: you know what
-        # TODO: screenshot -> clipboard?
-        Print.screenshot = { };
+      services.greetd = {
+        enable = true;
+        settings.default_session = {
+          command = getExe' config.programs.niri.package "niri-session";
+          user = cfg.username;
+        };
       };
 
-      # TODO: move me to directories?
-      wayland.windowManager.niri.settings.screenshot-path =
-        "${config.xdg.userDirs.pictures}/screenshots/%Y-%m-%d_%H-%M-%S.png";
+      systemd.user.services.niri.enableDefaultPath = false;
 
+      hardware.graphics = {
+        enable = true;
+        enable32Bit = true;
+      };
+    };
+
+  conflaguration.features.myDesktop.homeManager =
+    {
+      config,
+      pkgs,
+      ...
+    }:
+    {
+      wayland.windowManager.niri = {
+        enable = true;
+
+        checkConfig = true;
+
+        settings.prefer-no-csd = { };
+        settings.binds = {
+          "Mod+Shift+Slash".show-hotkey-overlay = { };
+          "Ctrl+Alt+Delete".quit = { };
+          # TODO: you know what
+          # TODO: screenshot -> clipboard?
+          Print.screenshot = { };
+        };
+
+        # TODO: move me to directories?
+        settings.screenshot-path = "${config.xdg.userDirs.pictures}/screenshots/%Y-%m-%d_%H-%M-%S.png";
+      };
+
+      services.mako.enable = true;
+      home.packages = [ pkgs.libnotify ];
+
+      # i don't think home-manager declares enough portals(?)
+      # https://github.com/nix-community/home-manager/blob/f06f91ad43ac40f9919a32d671feff3777260870/modules/services/window-managers/niri.nix
       xdg.portal = {
         enable = true;
+
         xdgOpenUsePortal = true;
         config.common.default = "*";
-        extraPortals = [ pkgs.xdg-desktop-portal-gtk ];
+        extraPortals = with pkgs; [
+          # screencasting, and i guess everything else. sigh.
+          xdg-desktop-portal-gnome
+          # minimal
+          xdg-desktop-portal-gtk
+          # satisfies apps wanting secrets portal (even though i don't use it)
+          oo7-portal
+        ];
       };
+
+      services.polkit-gnome.enable = true;
 
       # is this necessary?
       systemd.user.sessionVariables.NIXOS_OZONE_WL = "1";
-    }
-  );
-
-  conflaguration.features.myDesktop.nixos = moduleWithSystem (
-    { pkgs, ... }: (
-      { config, ... }:
-      {
-        programs.niri.enable = true;
-        programs.niri.package = pkgs.niri;
-
-        services.greetd = {
-          enable = true;
-          settings.default_session = {
-            command = "${config.programs.niri.package}/bin/niri-session";
-            user = conflaguration.username;
-          };
-        };
-
-        hardware.graphics = {
-          enable = true;
-          enable32Bit = true;
-        };
-      }
-    )
-  );
+    };
 }
