@@ -27,7 +27,6 @@ let
   cfg = config.conflaguration;
 in
 {
-  # TODO: come up with a better name for this feature
   conflaguration.features.niri = {
     nixos =
       {

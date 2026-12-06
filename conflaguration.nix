@@ -225,10 +225,12 @@ in
               ;
           in
           {
-            conflaguration.features.''${"featureName"}.nixos = { ... }: {
-            };
+            conflaguration.features = {
+              ''${"featureName"}.nixos = { ... }: {
+              };
 
-            conflaguration.features.''${"featureName"}.homeManager = { ... }: {
+              ''${"featureName"}.homeManager = { ... }: {
+              };
             };
           }
         '';
