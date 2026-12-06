@@ -32,7 +32,6 @@
           ./conflaguration.nix
           ./policy.nix
           ./hosts/tranticicero
-          ./hosts/homonculus
           ./features/disks.nix
           ./features/terminals.nix
           ./features/desktops.nix
