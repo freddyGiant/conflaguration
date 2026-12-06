@@ -40,6 +40,10 @@ in
 
         virtualisation.memorySize = 4096;
         virtualisation.cores = 4;
+        virtualisation.qemu.options = [
+          "-device virtio-vga-gl"
+          "-display sdl,gl=on"
+        ];
 
         hardware.graphics.enable = true;
         networking.firewall.allowedTCPPorts = [ 22 ];
