@@ -35,6 +35,7 @@
           ./hosts/homonculus
           ./features/encryption.nix
           ./features/niri.nix
+          ./features/gaming.nix
         ];
       }
     );

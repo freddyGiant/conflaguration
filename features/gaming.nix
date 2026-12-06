@@ -1,5 +1,5 @@
 {
-  conflaguration.modules.gaming.nixos = {
+  conflaguration.features.gaming.nixos = {
     programs.steam.enable = true;
     programs.steam = {
       # may or may not be necessary
